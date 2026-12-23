@@ -66,6 +66,7 @@ def provenance(device: str) -> dict:
         "packages": {
             name: version(name)
             for name in (
+                "cscience-fixtures",
                 "cscience-feature-api",
                 "cscience-feature-clip",
                 "torch",

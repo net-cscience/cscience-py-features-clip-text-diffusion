@@ -4,9 +4,11 @@ import csv
 import hashlib
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 from cscience.features.clip_text_diffusion import CHECKPOINTS, EmbeddingSpace
+from cscience.fixtures import install
 from PIL import Image
 
 from .storage import digest, provenance, read, write
@@ -56,6 +58,58 @@ def _groups(path: Path, items: list[dict]) -> None:
         item["instance"] = groups[item["id"]]
 
 
+def _image_batch(clip, paths: list[Path]) -> dict[int, list[float]]:
+    """Meet Core's equal-dimension constraint without resampling the input or changing IDs."""
+    groups: dict[tuple[int, int], list[tuple[int, Image.Image]]] = {}
+    for position, path in enumerate(paths):
+        with Image.open(path) as image:
+            groups.setdefault(image.size, []).append((position, image.convert("RGB")))
+    vectors = {}
+    for group in groups.values():
+        batch = clip.image_batch([image for _, image in group])
+        for index, (position, _) in enumerate(group):
+            vectors[position] = batch[index]
+    return vectors
+
+
+def prepare_fixtures(
+    output: Path,
+    model: str = "ViT-B-32",
+    device: str = "cpu",
+    *,
+    labels: list[str] | None = None,
+    sources: Path | None = None,
+    repository: Path | None = None,
+    cache_dir: Path | None = None,
+    offline: bool = False,
+    groups: Path | None = None,
+    batch_size: int = 16,
+) -> Gallery:
+    """Encode exactly the selected images. Never mix a previous selection into the gallery."""
+    if output.exists() and any(output.iterdir()):
+        raise FileExistsError(f"Choose an empty gallery directory: {output}")
+    selected = labels or ["clip-text-diffusion"]
+    with TemporaryDirectory() as directory:
+        install(
+            directory,
+            labels=selected,
+            kind="image",
+            sources=sources,
+            repository=repository,
+            cache_dir=cache_dir,
+            offline=offline,
+        )
+        return prepare(
+            Path(directory),
+            output,
+            model,
+            device,
+            groups=groups,
+            batch_size=batch_size,
+            fixture_labels=selected,
+        )
+
+
 def prepare(
     source: Path,
     output: Path,
@@ -64,6 +118,7 @@ def prepare(
     *,
     groups: Path | None = None,
     batch_size: int = 16,
+    fixture_labels: list[str] | None = None,
 ) -> Gallery:
     if output.exists() and any(output.iterdir()):
         raise FileExistsError(f"Choose an empty gallery directory: {output}")
@@ -95,11 +150,7 @@ def prepare(
     vectors = []
     for i in range(0, len(items), batch_size):
         if kind == "image":
-            images = []
-            for path in paths[i : i + batch_size]:
-                with Image.open(path) as image:
-                    images.append(image.convert("RGB"))
-            encoded = clip.image_batch(images)
+            encoded = _image_batch(clip, paths[i : i + batch_size])
         else:
             encoded = clip.text_batch(texts[i : i + batch_size])
         vectors.extend(encoded[j] for j in range(len(encoded)))
@@ -116,6 +167,8 @@ def prepare(
         "environment": provenance(device),
         "targets_sha256": digest(archive),
     }
+    if fixture_labels is not None:
+        metadata["fixture_labels"] = fixture_labels
     write(output / "targets.json", metadata)
     return load_gallery(output)
 

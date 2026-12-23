@@ -43,10 +43,10 @@ A better cosine score can coincide with a worse description. Inspect the returne
 
 ## First paired experiment
 
-Place local images under `data/images`. Keep at least six images for a meaningful Hit@5. This quick check uses one target and two methods.
+Use the 12-image [CScience Fixtures](https://github.com/net-cscience/cscience-fixtures) gallery for a first run. This quick check uses one target and two methods. To use your own images, replace the preparation command with `uv run --locked clip-text-experiment prepare data/images runs/gallery`.
 
 ```sh
-uv run --locked clip-text-experiment prepare data/images runs/gallery
+uv run --locked clip-text-experiment prepare-fixtures runs/gallery
 uv run --locked clip-text-experiment run runs/gallery runs/quick --targets 1 --starts 1 --steps 2 --candidates 4
 uv run --locked clip-text-experiment report runs/quick
 ```
