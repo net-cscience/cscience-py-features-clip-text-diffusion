@@ -72,4 +72,4 @@ uv pip install --no-sources --torch-backend cpu dist/cscience_feature_clip_text_
 uv pip install --no-sources --torch-backend cpu dist/cscience_feature_clip_text_diffusion_experiments-0.1.0-py3-none-any.whl
 ```
 
-Install only the first wheel for decoding. The second adds the experiment CLI and Core's CLIP connector.
+Install only the first wheel for decoding. The second adds the experiment CLI and Core's CLIP connector. If the host uses a SOCKS proxy and the model client reports a missing `socksio` package, use `uv run --locked --with socksio` in the workspace or install `socksio` in the activated environment.

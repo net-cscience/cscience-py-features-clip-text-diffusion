@@ -1,5 +1,7 @@
 import csv
+import tomllib
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -128,3 +130,20 @@ def test_presets_and_invalid_starts():
         study.Study(initial_text="a")
     with pytest.raises(ValueError):
         study.Study(starts=0)
+
+
+def test_both_wheels_declare_the_same_core_source():
+    # uv needs the Git requirement on the second wheel even if the first is installed.
+    packages = Path(__file__).resolve().parents[2]
+
+    def core_source(package):
+        project = tomllib.loads((packages / package / "pyproject.toml").read_text(encoding="utf-8"))
+        return [
+            dep
+            for dep in project["project"]["dependencies"]
+            if dep.startswith("cscience-feature-api @ git+")
+        ]
+
+    feature = core_source("cscience-feature-clip-text-diffusion")
+    assert len(feature) == 1
+    assert core_source("cscience-feature-clip-text-diffusion-experiments") == feature

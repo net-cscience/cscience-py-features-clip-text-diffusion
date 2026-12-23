@@ -6,6 +6,7 @@ requires-python = ">=3.13,<3.14"
 readme = "README.md"
 dependencies = [
     "cscience-feature-clip-text-diffusion==0.1.0",
+    "cscience-feature-api @ git+https://github.com/net-cscience/cscience-py-features-core.git@1d95229d7e457af30ae807a6675cd6e8b9a96146#subdirectory=packages/cscience-feature-api",
     "cscience-feature-clip @ git+https://github.com/net-cscience/cscience-py-features-core.git@1d95229d7e457af30ae807a6675cd6e8b9a96146#subdirectory=packages/cscience-feature-clip",
     "numpy>=2.4.6,<2.5",
     "pillow>=12.3,<13",

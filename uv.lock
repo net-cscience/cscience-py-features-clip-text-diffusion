@@ -134,6 +134,7 @@ name = "cscience-feature-clip-text-diffusion-experiments"
 version = "0.1.0"
 source = { editable = "packages/cscience-feature-clip-text-diffusion-experiments" }
 dependencies = [
+    { name = "cscience-feature-api" },
     { name = "cscience-feature-clip" },
     { name = "cscience-feature-clip-text-diffusion" },
     { name = "numpy" },
@@ -144,6 +145,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "cscience-feature-api", git = "https://github.com/net-cscience/cscience-py-features-core.git?subdirectory=packages%2Fcscience-feature-api&rev=1d95229d7e457af30ae807a6675cd6e8b9a96146" },
     { name = "cscience-feature-clip", git = "https://github.com/net-cscience/cscience-py-features-core.git?subdirectory=packages%2Fcscience-feature-clip&rev=1d95229d7e457af30ae807a6675cd6e8b9a96146" },
     { name = "cscience-feature-clip-text-diffusion", editable = "packages/cscience-feature-clip-text-diffusion" },
     { name = "numpy", specifier = ">=2.4.6,<2.5" },
