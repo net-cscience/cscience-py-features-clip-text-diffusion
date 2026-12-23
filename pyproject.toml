@@ -1,0 +1,39 @@
+[project]
+name = "cscience-py-features-clip-text-diffusion"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "cscience-feature-clip-text-diffusion",
+    "cscience-feature-clip-text-diffusion-experiments",
+]
+
+[dependency-groups]
+dev = ["pytest>=9.1,<10", "ruff>=0.15.22,<0.16"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+cscience-feature-clip-text-diffusion = { workspace = true }
+cscience-feature-clip-text-diffusion-experiments = { workspace = true }
+# Match the pinned Core CLIP package on Linux and Windows.
+torch = { index = "pytorch-cu130", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }
+torchvision = { index = "pytorch-cu130", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["packages"]
+markers = ["checkpoint: requires the selected pretrained OpenCLIP weights"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["I"]

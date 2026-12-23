@@ -1,0 +1,29 @@
+[project]
+name = "cscience-feature-clip-text-diffusion-experiments"
+version = "0.1.0"
+description = "Reproducible retrieval experiments for CLIP text diffusion."
+requires-python = ">=3.13,<3.14"
+readme = "README.md"
+dependencies = [
+    "cscience-feature-clip-text-diffusion==0.1.0",
+    "cscience-feature-clip @ git+https://github.com/net-cscience/cscience-py-features-core.git@1d95229d7e457af30ae807a6675cd6e8b9a96146#subdirectory=packages/cscience-feature-clip",
+    "numpy>=2.4.6,<2.5",
+    "pillow>=12.3,<13",
+    "torch>=2.13,<3",
+]
+
+[tool.uv.sources]
+cscience-feature-clip-text-diffusion = { workspace = true }
+
+[project.scripts]
+clip-text-experiment = "cscience.features.clip_text_diffusion_experiments.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.31,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cscience"]
