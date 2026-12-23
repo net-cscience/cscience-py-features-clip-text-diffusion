@@ -10,7 +10,7 @@
 
 ## Public API
 
-Use `clip-text-experiment --help` or import `gallery.prepare`, `study.Study`, `study.run`, `report.report` and `report.transfer` from `cscience.features.clip_text_diffusion_experiments`.
+Use `clip-text-experiment --help` or import `gallery.prepare_fixtures`, `gallery.prepare`, `study.Study`, `study.run`, `report.report` and `report.transfer` from `cscience.features.clip_text_diffusion_experiments`.
 
 ## Datatypes
 
@@ -34,6 +34,17 @@ Use `clip-text-experiment --help` or import `gallery.prepare`, `study.Study`, `s
 The default seed is 2026. Override individual sizes with `--targets`, `--starts`, `--length`, `--steps`, `--candidates` and `--batch-size`. To test a known phrase, prepare a UTF-8 file of one target per line and run with `--initial-text "a blue kettle" --starts 1`. The CLI defaults to CPU. Pass `--device cuda` or `--device cuda:1` explicitly to each inference command.
 
 ## Usage
+
+The default `prepare-fixtures` selection is the 12-image `clip-text-diffusion` gallery in [CScience Fixtures](https://github.com/net-cscience/cscience-fixtures). Supplying `--label` replaces the default. Repeat it to require all named labels. Use `--sources` for a custom catalogue. The shared `stable-diffusion` label identifies captioned reference images usable by both experiments. This experiment reconstructs text with CLIP.
+
+```sh
+uv run --locked fixtures list --kind image --label clip-text-diffusion
+uv run --locked clip-text-experiment prepare-fixtures runs/fixture-gallery
+uv run --locked clip-text-experiment run runs/fixture-gallery runs/fixture-smoke --preset smoke
+uv run --locked clip-text-experiment prepare-fixtures runs/linked --label stable-diffusion --label linked
+```
+
+Preparation installs the selected images into a fresh temporary directory. The gallery records labels, sorted filenames, SHA-256 checksums and package versions. Use `--repository ../cscience-fixtures --offline` for a local checkout or `--cache-dir PATH --offline` for cached fixtures. Model weights use a separate cache. To keep original files, use `uv run --locked fixtures install --label clip-text-diffusion -o data/images` and the folder workflow below. Keep at least six items for a meaningful Hit@5.
 
 Run from the workspace root. The default model is `ViT-B-32` with `openai` weights.
 

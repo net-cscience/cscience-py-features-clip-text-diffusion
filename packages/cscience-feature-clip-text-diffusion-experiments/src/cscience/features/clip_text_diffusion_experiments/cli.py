@@ -6,7 +6,7 @@ from pathlib import Path
 
 from cscience.features.clip_text_diffusion import CHECKPOINTS
 
-from .gallery import prepare
+from .gallery import prepare, prepare_fixtures
 from .report import report, transfer
 from .study import Study, run
 
@@ -16,10 +16,28 @@ def parser() -> argparse.ArgumentParser:
     commands = cli.add_subparsers(dest="command", required=True)
     prep = commands.add_parser("prepare", help="Encode an image folder or one phrase per line.")
     prep.add_argument("source", type=Path)
-    prep.add_argument("output", type=Path, metavar="gallery")
-    prep.add_argument("--model", choices=CHECKPOINTS, default="ViT-B-32")
-    prep.add_argument("--groups", type=Path, help="CSV with id and instance columns.")
-    prep.add_argument("--batch-size", type=int, default=16)
+    fixtures = commands.add_parser(
+        "prepare-fixtures", help="Encode a labelled set of CScience image fixtures."
+    )
+    fixtures.add_argument(
+        "--label",
+        action="append",
+        dest="labels",
+        help="Require this label. Repeat to intersect. Defaults to clip-text-diffusion.",
+    )
+    fixtures.add_argument("--sources", type=Path, help="Optional CSV or JSON fixture catalogue.")
+    fixtures.add_argument("--repository", type=Path, help="Local cscience-fixtures checkout.")
+    fixtures.add_argument("--cache-dir", type=Path)
+    fixtures.add_argument(
+        "--offline",
+        action="store_true",
+        help="Disable fixture downloads. Model weights are cached separately.",
+    )
+    for command in (prep, fixtures):
+        command.add_argument("output", type=Path, metavar="gallery")
+        command.add_argument("--model", choices=CHECKPOINTS, default="ViT-B-32")
+        command.add_argument("--groups", type=Path, help="CSV with id and instance columns.")
+        command.add_argument("--batch-size", type=int, default=16)
 
     search = commands.add_parser("run", help="Run paired gradient and random searches.")
     search.add_argument("gallery", type=Path)
@@ -37,7 +55,7 @@ def parser() -> argparse.ArgumentParser:
     )
     second.add_argument("output", type=Path)
     second.add_argument("gallery", type=Path)
-    for command in (prep, search, second):
+    for command in (prep, fixtures, search, second):
         command.add_argument("--device", default="cpu", help="cpu, cuda or cuda:N")
     return cli
 
@@ -47,8 +65,8 @@ def main(argv: list[str] | None = None) -> None:
     args = vars(cli.parse_args(argv))
     command = args.pop("command")
     try:
-        if command == "prepare":
-            gallery = prepare(**args)
+        if command in {"prepare", "prepare-fixtures"}:
+            gallery = prepare(**args) if command == "prepare" else prepare_fixtures(**args)
             print(f"Prepared {len(gallery.items)} targets for {gallery.space.model_name}")
         elif command == "run":
             prepared, output = args.pop("gallery"), args.pop("output")
@@ -59,7 +77,7 @@ def main(argv: list[str] | None = None) -> None:
             print(json.dumps(report(**args), indent=2))
         else:
             transfer(args["output"], args["gallery"], args["device"])
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, RuntimeError) as exc:
         cli.error(str(exc))
 
 

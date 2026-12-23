@@ -8,6 +8,7 @@ dependencies = [
     "cscience-feature-clip-text-diffusion==0.1.0",
     "cscience-feature-api @ git+https://github.com/net-cscience/cscience-py-features-core.git@1d95229d7e457af30ae807a6675cd6e8b9a96146#subdirectory=packages/cscience-feature-api",
     "cscience-feature-clip @ git+https://github.com/net-cscience/cscience-py-features-core.git@1d95229d7e457af30ae807a6675cd6e8b9a96146#subdirectory=packages/cscience-feature-clip",
+    "cscience-fixtures @ git+https://github.com/net-cscience/cscience-fixtures.git@ced89eb969d5ca41305df21decf2dba2775abb3a",
     "numpy>=2.4.6,<2.5",
     "pillow>=12.3,<13",
     "torch>=2.13,<3",

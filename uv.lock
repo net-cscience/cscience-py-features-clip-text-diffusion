@@ -137,6 +137,7 @@ dependencies = [
     { name = "cscience-feature-api" },
     { name = "cscience-feature-clip" },
     { name = "cscience-feature-clip-text-diffusion" },
+    { name = "cscience-fixtures" },
     { name = "numpy" },
     { name = "pillow" },
     { name = "torch", version = "2.14.1+cu130", source = { registry = "https://download.pytorch.org/whl/cu130" }, marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
@@ -148,10 +149,19 @@ requires-dist = [
     { name = "cscience-feature-api", git = "https://github.com/net-cscience/cscience-py-features-core.git?subdirectory=packages%2Fcscience-feature-api&rev=1d95229d7e457af30ae807a6675cd6e8b9a96146" },
     { name = "cscience-feature-clip", git = "https://github.com/net-cscience/cscience-py-features-core.git?subdirectory=packages%2Fcscience-feature-clip&rev=1d95229d7e457af30ae807a6675cd6e8b9a96146" },
     { name = "cscience-feature-clip-text-diffusion", editable = "packages/cscience-feature-clip-text-diffusion" },
+    { name = "cscience-fixtures", git = "https://github.com/net-cscience/cscience-fixtures.git?rev=ced89eb969d5ca41305df21decf2dba2775abb3a" },
     { name = "numpy", specifier = ">=2.4.6,<2.5" },
     { name = "pillow", specifier = ">=12.3,<13" },
     { name = "torch", marker = "sys_platform != 'linux' and sys_platform != 'win32'", specifier = ">=2.13,<3" },
     { name = "torch", marker = "sys_platform == 'linux' or sys_platform == 'win32'", specifier = ">=2.13,<3", index = "https://download.pytorch.org/whl/cu130" },
+]
+
+[[package]]
+name = "cscience-fixtures"
+version = "0.1.0"
+source = { git = "https://github.com/net-cscience/cscience-fixtures.git?rev=ced89eb969d5ca41305df21decf2dba2775abb3a#ced89eb969d5ca41305df21decf2dba2775abb3a" }
+dependencies = [
+    { name = "pillow" },
 ]
 
 [[package]]

@@ -147,3 +147,83 @@ def test_both_wheels_declare_the_same_core_source():
     feature = core_source("cscience-feature-clip-text-diffusion")
     assert len(feature) == 1
     assert core_source("cscience-feature-clip-text-diffusion-experiments") == feature
+
+
+def test_prepare_labelled_fixtures_offline(tmp_path, monkeypatch):
+    from PIL import Image
+
+    class Reference:
+        @staticmethod
+        def image_batch(images):
+            return {i: [1.0, 0.0] for i in range(len(images))}
+
+    monkeypatch.setattr(gallery, "core_connector", lambda space, device: Reference())
+    catalogue = tmp_path / "sources.json"
+    Image.new("RGB", (24, 18), "teal").save(tmp_path / "sample.png")
+    row = dict(kind="image", source_type="local", source="sample.png")
+    write(
+        catalogue,
+        [
+            dict(row, id="sample", labels=["stable-diffusion", "dog"]),
+            dict(row, id="excluded", source="missing.png", labels=["stable-diffusion"]),
+            dict(row, id="default", labels=["clip-text-diffusion"]),
+        ],
+    )
+    output = tmp_path / "gallery"
+    main(
+        [
+            "prepare-fixtures",
+            str(output),
+            "--sources",
+            str(catalogue),
+            "--offline",
+            "--label",
+            "stable-diffusion",
+            "--label",
+            "dog",
+        ]
+    )
+    loaded = gallery.load_gallery(output)
+    assert loaded.metadata["fixture_labels"] == ["stable-diffusion", "dog"]
+    assert loaded.items == [{"id": "sample.png", "sha256": gallery.digest(tmp_path / "sample.png")}]
+    default = gallery.prepare_fixtures(tmp_path / "other", sources=catalogue, offline=True)
+    assert default.items[0]["id"] == "default.png"
+    with pytest.raises(ValueError, match="No fixtures"):
+        gallery.prepare_fixtures(
+            tmp_path / "empty", sources=catalogue, labels=["missing"], offline=True
+        )
+    assert not (tmp_path / "empty").exists()
+
+
+def test_fixed_smoke_selection():
+    from cscience.fixtures import select
+
+    images = select(kind="image", labels="clip-text-diffusion")
+    assert len(images) == study.Study.preset("smoke").targets
+    assert all(image.sha256 and image.source_type == "repo" for image in images)
+
+
+def test_mixed_dimensions_preserve_order_and_original_pixels(tmp_path, monkeypatch):
+    from PIL import Image
+
+    images = tmp_path / "images"
+    images.mkdir()
+    for name, size, color in [
+        ("a", (20, 10), "red"),
+        ("b", (10, 20), "lime"),
+        ("c", (20, 10), "blue"),
+    ]:
+        Image.new("RGB", size, color).save(images / f"{name}.png")
+    calls = []
+
+    class Reference:
+        def image_batch(self, images):
+            assert len({image.size for image in images}) == 1
+            calls.append((images[0].size, len(images)))
+            return {i: [v / 255 for v in image.getpixel((0, 0))] for i, image in enumerate(images)}
+
+    monkeypatch.setattr(gallery, "core_connector", lambda space, device: Reference())
+    result = gallery.prepare(images, tmp_path / "gallery", "ViT-B-32", "cpu")
+    assert calls == [((20, 10), 2), ((10, 20), 1)]
+    assert [item["id"] for item in result.items] == ["a.png", "b.png", "c.png"]
+    np.testing.assert_array_equal(result.vectors, np.eye(3))
