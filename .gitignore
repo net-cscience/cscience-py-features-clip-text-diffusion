@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local research inputs and outputs
+/data/
+/runs/
+/checkpoints/
+*.npz
+*.safetensors
+*.pt

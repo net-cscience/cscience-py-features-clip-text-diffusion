@@ -1,0 +1,28 @@
+[project]
+name = "cscience-feature-clip-text-diffusion"
+version = "0.1.0"
+description = "Gradient-guided search for text queries from stored OpenCLIP embeddings."
+requires-python = ">=3.13,<3.14"
+readme = "README.md"
+dependencies = [
+    "cscience-feature-api @ git+https://github.com/net-cscience/cscience-py-features-core.git@1d95229d7e457af30ae807a6675cd6e8b9a96146#subdirectory=packages/cscience-feature-api",
+    "numpy>=2.4.6,<2.5",
+    "open-clip-torch>=3.3,<4",
+    "pydantic>=2.13.4,<3",
+    "torch>=2.13,<3",
+    "torchvision>=0.28,<1",
+    "transformers>=5.14.1,<6",
+]
+
+[project.entry-points."cscience.features"]
+clip_text_diffusion = "cscience.features.clip_text_diffusion:register"
+
+[build-system]
+requires = ["hatchling>=1.31,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cscience"]
